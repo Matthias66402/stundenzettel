@@ -2,6 +2,8 @@
 
 Liest Dispos und Stundenzettel ein, berechnet Fahrtkosten und Verpflegungspauschalen und schreibt sie in eine Excel-Datei für die Anlage N. Läuft lokal mit Streamlit und SQLite, ohne Docker.
 
+**Präsentation:** [PDF](docs/Stundenzettel.pdf) · [LibreOffice](docs/Stundenzettel.odp)
+
 ## Einrichten
 
 ```powershell

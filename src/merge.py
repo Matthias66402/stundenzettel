@@ -9,7 +9,8 @@ from pydantic import BaseModel
 from src.extract import Dispo, Einsatz, Stundenzettel
 from src.tax import MahlzeitArt
 
-AdressSuche = Callable[[str | None, str | None], str | None]  # (Kunde, Kundennummer) -> Adresse
+# (Kunde, Kundennummer) -> (Name in der Kundenliste, Adresse)
+KundenSuche = Callable[[str | None, str | None], tuple[str, str] | None]
 
 
 @dataclass
@@ -51,7 +52,7 @@ def _gleich(a: str | None, b: str | None) -> bool:
 
 
 def _entwurf(tag: date, dispos: list[tuple[int, Dispo]], einsaetze: list[tuple[int, Einsatz]],
-             adresse_von: AdressSuche) -> Tagesentwurf | None:
+             finde_kunde: KundenSuche) -> Tagesentwurf | None:
     e = Tagesentwurf(tag, belege=sorted({i for i, _ in dispos + einsaetze}))
 
     # Dieselbe Zeile kann doppelt vorliegen, etwa als PDF und als Scan.
@@ -97,13 +98,19 @@ def _entwurf(tag: date, dispos: list[tuple[int, Dispo]], einsaetze: list[tuple[i
 
     dispo_benutzt = False
     for _, x in zeiten:
-        eigene = x.adresse or adresse_von(x.kunde, x.kd_nr)
+        treffer = None if x.adresse else finde_kunde(x.kunde, x.kd_nr)
+        eigene = x.adresse or (treffer[1] if treffer else None)
         if dispo_orte and (not eigene or any(_gleich(x.kunde, d.produktion) for d in versionen.values())):
             if not dispo_benutzt:
                 _anhaengen(e.orte, dispo_orte)
             dispo_benutzt = True
         elif eigene:
             _anhaengen(e.orte, [eigene])
+            if treffer and x.kunde and not _gleich(x.kunde, treffer[0]):
+                hinweis = (f"Kundennummer {x.kd_nr} gehört in der Kundenliste zu {treffer[0]}, im Stundenzettel "
+                           f"steht {x.kunde}. Bitte Adresse prüfen.")
+                if hinweis not in e.hinweise:
+                    e.hinweise.append(hinweis)
         else:
             e.hinweise.append(f"Adresse fehlt für {x.kunde or 'einen Einsatz'}"
                               f"{f' ({x.kd_nr})' if x.kd_nr else ''}.")
@@ -122,7 +129,7 @@ def _entwurf(tag: date, dispos: list[tuple[int, Dispo]], einsaetze: list[tuple[i
 
 
 def fuehre_zusammen(belege: list[tuple[int, BaseModel]],
-                    adresse_von: AdressSuche) -> tuple[list[Tagesentwurf], list[str]]:
+                    finde_kunde: KundenSuche) -> tuple[list[Tagesentwurf], list[str]]:
     """belege: (Beleg-ID, Dispo oder Stundenzettel). Rückgabe: Entwürfe je Tag, nicht zuordenbare Einträge."""
     dispos, einsaetze, unklar = defaultdict(list), defaultdict(list), []
     for beleg_id, daten in belege:
@@ -135,5 +142,5 @@ def fuehre_zusammen(belege: list[tuple[int, BaseModel]],
                 ziel[tag].append((beleg_id, x))
             else:
                 unklar.append(f"Beleg {beleg_id}: Eintrag ohne gültiges Datum ({x.textstelle or 'ohne Textstelle'}).")
-    entwuerfe = [_entwurf(t, dispos[t], einsaetze[t], adresse_von) for t in sorted({*dispos, *einsaetze})]
+    entwuerfe = [_entwurf(t, dispos[t], einsaetze[t], finde_kunde) for t in sorted({*dispos, *einsaetze})]
     return [e for e in entwuerfe if e], unklar

@@ -5,10 +5,10 @@ from src.extract import Dispo, Einsatz, Stundenzettel
 from src.merge import fuehre_zusammen
 from src.tax import MahlzeitArt
 
-KUNDEN = {nr: adresse for _, nr, adresse in beispiele.KUNDEN}
+KUNDEN = {nr: (name, adresse) for name, nr, adresse in beispiele.KUNDEN}
 
 
-def adresse_von(name, kd_nr):
+def finde_kunde(name, kd_nr):
     return KUNDEN.get(kd_nr)
 
 
@@ -22,7 +22,7 @@ def zettel(einsaetze):
 
 
 def entwuerfe(*belege):
-    liste, unklar = fuehre_zusammen(list(enumerate(belege, 1)), adresse_von)
+    liste, unklar = fuehre_zusammen(list(enumerate(belege, 1)), finde_kunde)
     assert unklar == []
     return {e.tag.day: e for e in liste}
 
@@ -70,6 +70,13 @@ def test_anderer_kunde_behaelt_seine_adresse():
 
 def test_ungueltiges_datum_geht_nicht_verloren():
     liste, unklar = fuehre_zusammen([(3, dispo(beispiele.DISPOS[0], datum="2026-02-30")),
-                                     (4, dispo(beispiele.DISPOS[1]))], adresse_von)
+                                     (4, dispo(beispiele.DISPOS[1]))], finde_kunde)
     assert [e.tag for e in liste] == [date(2026, 9, 8)]
     assert len(unklar) == 1 and "Beleg 3" in unklar[0]
+
+
+def test_kundennummer_passt_nicht_zum_namen():
+    falsch = zettel([beispiele.einsatz("2026-10-08", "08:00", "14:00", kunde="Bäckerei Sommer", kd_nr="K-101")])
+    tag = entwuerfe(falsch)[8]
+    assert tag.orte == [beispiele.HAMBURG]
+    assert len(tag.hinweise) == 1 and "K-101 gehört in der Kundenliste zu Hausverwaltung Linde" in tag.hinweise[0]

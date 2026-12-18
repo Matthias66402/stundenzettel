@@ -453,7 +453,7 @@ def main() -> None:
         einrichtung(None)
         return
     with closing(db.verbinde(config.DB_PFAD)) as con:
-        liste, unklar = fuehre_zusammen(db.lade_auslesen(con), lambda name, nr: db.finde_adresse(con, name, nr))
+        liste, unklar = fuehre_zusammen(db.lade_auslesen(con), lambda name, nr: db.finde_kunde(con, name, nr))
         entwuerfe, tage = {e.tag: e for e in liste}, db.lade_tage(con)
         seiten = ["Belege", "Tage prüfen", "Kunden", "Export", "Einstellungen"]
         seite = st.sidebar.radio("Bereich", seiten, key="seite")

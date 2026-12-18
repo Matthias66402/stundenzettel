@@ -45,9 +45,9 @@ def test_tag_wird_unveraendert_geladen_und_ersetzt(con):
 
 def test_adresse_ueber_nummer_oder_name(con):
     db.speichere_kunden(con, [("Praxis  Morgenstern ", "K-102", "Markt 1, 31134 Hildesheim"), ("", None, "")])
-    assert db.finde_adresse(con, "Schreibfehler", "K-102") == "Markt 1, 31134 Hildesheim"
-    assert db.finde_adresse(con, "praxis morgenstern") == "Markt 1, 31134 Hildesheim"
-    assert db.finde_adresse(con, "Bäckerei Sommer", "K-103") is None
+    assert db.finde_kunde(con, "Schreibfehler", "K-102") == ("Praxis Morgenstern", "Markt 1, 31134 Hildesheim")
+    assert db.finde_kunde(con, "praxis morgenstern") == ("Praxis Morgenstern", "Markt 1, 31134 Hildesheim")
+    assert db.finde_kunde(con, "Bäckerei Sommer", "K-103") is None
 
 
 @pytest.mark.parametrize("neu", [

@@ -163,13 +163,13 @@ def lies_kunden_csv(inhalt: bytes) -> list[tuple[str, str | None, str]]:
     return [(z["name"], z.get("kd_nr"), z["adresse"]) for z in leser]
 
 
-def finde_adresse(con: sqlite3.Connection, name: str | None, kd_nr: str | None = None) -> str | None:
-    """Die Kundennummer ist eindeutiger als der Name und hat deshalb Vorrang."""
+def finde_kunde(con: sqlite3.Connection, name: str | None, kd_nr: str | None = None) -> tuple[str, str] | None:
+    """(Name in der Liste, Adresse). Die Kundennummer ist eindeutiger als der Name und hat deshalb Vorrang."""
     for spalte, wert in (("kd_nr", kd_nr), ("name", name)):
         if wert:
-            zeile = con.execute(f"SELECT adresse FROM kunden WHERE {spalte} = ?", (wert.strip(),)).fetchone()
+            zeile = con.execute(f"SELECT name, adresse FROM kunden WHERE {spalte} = ?", (wert.strip(),)).fetchone()
             if zeile:
-                return zeile["adresse"]
+                return zeile["name"], zeile["adresse"]
     return None
 
 

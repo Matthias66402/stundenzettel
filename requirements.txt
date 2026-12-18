@@ -1,0 +1,10 @@
+pymupdf
+pyyaml
+python-dotenv
+openai
+httpx
+streamlit
+openpyxl
+pillow
+fpdf2
+pytest

@@ -1,0 +1,4 @@
+# Nach config.yaml kopieren und anpassen. config.yaml wird nicht eingecheckt.
+name: Kim Beispiel            # wird vor dem Versand an OpenAI ersetzt
+wohnadresse: Trammplatz 2, 30159 Hannover
+verkehrsmittel: pkw           # Vorgabe, je Fahrt änderbar

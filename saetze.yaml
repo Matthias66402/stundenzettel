@@ -1,0 +1,15 @@
+# Steuersätze je Jahr. Beträge als Text, damit exakt gerechnet wird.
+# Quellen:
+#   Entfernungspauschale, Höchstbetrag, Verpflegung: § 9 Abs. 1 Satz 3 Nr. 4 und Abs. 4a EStG
+#     https://www.gesetze-im-internet.de/estg/__9.html (abgerufen 18.12.2026)
+#   Kilometersätze: § 9 Abs. 1 Satz 3 Nr. 4a EStG, § 5 BRKG, BMF-Schreiben vom 25.11.2020
+#     https://www.gesetze-im-internet.de/brkg_2005/__5.html (abgerufen 18.12.2026)
+2026:
+  entfernung_km: "0.38"
+  entfernung_hoechstbetrag: "4500"
+  reise_km_pkw: "0.30"
+  reise_km_motorrad: "0.20"
+  verpflegung_voll: "28"
+  verpflegung_teil: "14"
+  kuerzung_fruehstueck: "0.20"
+  kuerzung_hauptmahlzeit: "0.40"

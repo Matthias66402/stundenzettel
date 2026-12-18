@@ -1,0 +1,11 @@
+.env
+.venv/
+.idea/
+__pycache__/
+.pytest_cache/
+config.yaml
+# Belege, Datenbank und erzeugte Beispiele bleiben lokal
+data/*
+!data/eingang/
+data/eingang/*
+!data/eingang/.gitkeep
